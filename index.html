@@ -96,16 +96,9 @@
         h2 {
             font-size: 20px;
             margin-top: 0;
-            margin-bottom: 8px;
+            margin-bottom: 20px;
             font-weight: 700;
             letter-spacing: -0.4px;
-        }
-
-        .focus-tag {
-            font-size: 14px;
-            color: var(--accent-main);
-            margin-bottom: 20px;
-            font-weight: 500;
         }
 
         .todo-list {
@@ -116,11 +109,10 @@
             width: 100%;
         }
 
-        /* Task completion animation and lined up styles */
         .todo-item {
             display: flex;
             align-items: center; 
-            justify-content: flex-start; /* Aligns checkbox and text to the left internally */
+            justify-content: flex-start; 
             gap: 16px;
             background: rgba(255,255,255,0.03);
             padding: 16px 20px;
@@ -139,7 +131,7 @@
         }
 
         .todo-text {
-            text-align: left; /* Ensures text aligns left next to the checkbox */
+            text-align: left; 
             flex-grow: 1;
         }
 
@@ -152,7 +144,6 @@
             position: relative;
         }
 
-        /* Checked State Styles */
         .todo-item.completed {
             opacity: 0.6;
             background: rgba(48, 209, 88, 0.05);
@@ -164,7 +155,6 @@
             text-decoration-color: var(--success-green);
         }
 
-        /* Pop animation when checking box */
         @keyframes pop {
             0% { transform: scale(1); }
             50% { transform: scale(0.96); }
@@ -237,7 +227,6 @@
             background-color: #28B84F;
         }
 
-        /* Timer Styles */
         .timer-container {
             text-align: center;
             background: rgba(10, 132, 255, 0.1);
@@ -275,7 +264,6 @@
             background-color: var(--accent-hover);
         }
 
-        /* History Log Layout */
         .history-item {
             border-bottom: 1px solid rgba(255,255,255,0.05);
             padding: 16px 0;
@@ -333,8 +321,8 @@
     </header>
 
     <div class="day-nav" id="dayNav">
-        <button class="day-btn active" onclick="switchDay('Mon')">MON</button>
-        <button class="day-btn" onclick="switchDay('Tue')">TUE</button>
+        <button class="day-btn active" onclick="switchDay('Tue')">TUE</button>
+        <button class="day-btn" onclick="switchDay('Wed')">WED</button>
         <button class="day-btn" onclick="switchDay('Thu')">THU</button>
         <button class="day-btn" onclick="switchDay('Fri')">FRI</button>
         <button class="day-btn" onclick="switchDay('Sun')">SUN</button>
@@ -378,9 +366,8 @@
 
 <script>
     const trainingPlan = {
-        Mon: {
+        Tue: {
             title: "Max Power & Board Strength",
-            focus: "Target: Recruitment, contact strength, and board tension.",
             items: [
                 { title: "Warm-up Routine (20m)" },
                 { title: "30° Tension Board (60-90m)" },
@@ -390,9 +377,8 @@
             ],
             hasTimer: false
         },
-        Tue: {
+        Wed: {
             title: "Technical Volume & Movement Economy",
-            focus: "Target: Movement vocabulary capacity without burning finger tendons.",
             items: [
                 { title: "Mobility Warm-up (15m)" },
                 { title: "Commercial Volume Perfect Repeats" },
@@ -403,7 +389,6 @@
         },
         Thu: {
             title: "Comp Skills & Coordination Trickery",
-            focus: "Target: Adapt to parkour blocks, skates, paddles, and dynamic momentum.",
             items: [
                 { title: "Dynamic Warm-up (15m)" },
                 { title: "Coordination Block Practice (60m)" },
@@ -413,7 +398,6 @@
         },
         Fri: {
             title: "Finger Strength & Steep Power",
-            focus: "Target: Pure physical crimp dominance and high-angle threshold.",
             items: [
                 { title: "Systematic Finger Loading" },
                 { title: "Hangboard Max Hangs (20m)" },
@@ -425,7 +409,6 @@
         },
         Sun: {
             title: "Competition Simulation",
-            focus: "Target: Onsight pacing, tactical choice, mental game under pressure.",
             items: [
                 { title: "Standard Comp Iso Warm-up" },
                 { title: "IFSC 4x4 Onsight Format" },
@@ -435,7 +418,7 @@
         }
     };
 
-    let currentDay = "Mon";
+    let currentDay = "Tue";
     let timerInterval = null;
     let timerSeconds = 240;
 
@@ -452,7 +435,7 @@
         if (lastSavedWeek && lastSavedWeek !== currentWeekKey) {
             Object.keys(trainingPlan).forEach(day => {
                 trainingPlan[day].items.forEach((_, index) => {
-                    localStorage.removeItem(`task_${day}_${index}`);
+                    localStorage.removeItem(`task_${day}_index_${index}`);
                 });
             });
         }
@@ -469,10 +452,7 @@
 
     function renderWorkout() {
         const data = trainingPlan[currentDay];
-        let html = `
-            <h2>${data.title}</h2>
-            <div class="focus-tag">${data.focus}</div>
-        `;
+        let html = `<h2>${data.title}</h2>`;
 
         if (data.hasTimer) {
             html += `
@@ -505,7 +485,6 @@
         if (data.hasTimer) resetTimer();
     }
 
-    // Timer Logic
     function toggleTimer() {
         const btn = document.getElementById('timerBtn');
         if (timerInterval) {
@@ -544,7 +523,6 @@
         if(disp) disp.innerText = `${m}:${s}`;
     }
 
-    // Interactivity with Animation
     function handleCheckboxChange(id) {
         const chk = document.getElementById(id);
         const itemContainer = document.getElementById(`container_${id}`);
@@ -635,7 +613,6 @@
         `).join('');
     }
 
-    // Init Sequence
     checkWeeklyReset();
     renderWorkout();
     loadHistory();
