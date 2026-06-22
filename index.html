@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climbing Performance Tracker</title>
+    <style>
+        :root {
+            /* Apple-Inspired Deep Dark Palette */
+            --bg-main: #000000;
+            --bg-card: #1C1C1E;
+            --bg-input: #2C2C2E;
+            --accent-main: #0A84FF;
+            --accent-hover: #409CFF;
+            --text-main: #FFFFFF;
+            --text-muted: #8E8E93;
+            --success-green: #30D158;
+            --destructive-red: #FF453A;
+            --border-radius-large: 24px;
+            --border-radius-small: 12px;
+            --shadow-subtle: 0 4px 12px rgba(0,0,0,0.4);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center; 
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+            color: var(--text-main);
+            letter-spacing: -0.7px;
+            font-weight: 800;
+        }
+
+        .day-nav {
+            display: flex;
+            justify-content: center; 
+            gap: 10px;
+            flex-wrap: wrap; 
+            margin-bottom: 24px;
+            width: 100%;
+        }
+
+        .day-btn {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease-in-out;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .day-btn.active {
+            background-color: var(--accent-main);
+            color: var(--text-main);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius-large);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-subtle);
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center; 
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+        }
+
+        .focus-tag {
+            font-size: 14px;
+            color: var(--accent-main);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .todo-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            align-items: center; 
+            width: 100%;
+        }
+
+        /* Task completion animation and lined up styles */
+        .todo-item {
+            display: flex;
+            align-items: center; 
+            justify-content: flex-start; /* Aligns checkbox and text to the left internally */
+            gap: 16px;
+            background: rgba(255,255,255,0.03);
+            padding: 16px 20px;
+            border-radius: var(--border-radius-small);
+            transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.2s ease, background-color 0.2s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .todo-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--success-green);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .todo-text {
+            text-align: left; /* Ensures text aligns left next to the checkbox */
+            flex-grow: 1;
+        }
+
+        .todo-text label {
+            font-weight: 600;
+            font-size: 16px;
+            display: inline-block;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            position: relative;
+        }
+
+        /* Checked State Styles */
+        .todo-item.completed {
+            opacity: 0.6;
+            background: rgba(48, 209, 88, 0.05);
+        }
+
+        .todo-item.completed .todo-text label {
+            color: var(--text-muted);
+            text-decoration: line-through;
+            text-decoration-color: var(--success-green);
+        }
+
+        /* Pop animation when checking box */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.96); }
+            100% { transform: scale(1); }
+        }
+
+        .todo-item.pop-trigger {
+            animation: pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .logger-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        label.input-label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-align: center; 
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid transparent;
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: var(--border-radius-small);
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            text-align: center; 
+            text-align-last: center; 
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-main);
+        }
+
+        textarea {
+            resize: vertical;
+            height: 80px;
+            line-height: 1.4;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--success-green);
+            color: var(--text-main);
+            border: none;
+            padding: 16px;
+            border-radius: var(--border-radius-small);
+            font-weight: 700;
+            font-size: 17px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .btn-submit:hover {
+            background-color: #28B84F;
+        }
+
+        /* Timer Styles */
+        .timer-container {
+            text-align: center;
+            background: rgba(10, 132, 255, 0.1);
+            border: 1px solid rgba(10, 132, 255, 0.3);
+            border-radius: var(--border-radius-small);
+            padding: 20px;
+            margin-bottom: 20px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .timer-display {
+            font-size: 42px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+            color: var(--accent-main);
+        }
+
+        .timer-controls button {
+            background-color: var(--accent-main);
+            color: var(--text-main);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .timer-controls button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* History Log Layout */
+        .history-item {
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 16px 0;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center; 
+            gap: 12px;
+            text-align: center;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-content {
+            flex-grow: 1;
+        }
+        .history-meta {
+            display: flex;
+            justify-content: space-around; 
+            color: var(--accent-main);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+        .history-notes {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--destructive-red);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-delete:hover {
+            background-color: rgba(255, 69, 58, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Climbing Performance Tracker</h1>
+    </header>
+
+    <div class="day-nav" id="dayNav">
+        <button class="day-btn active" onclick="switchDay('Mon')">MON</button>
+        <button class="day-btn" onclick="switchDay('Tue')">TUE</button>
+        <button class="day-btn" onclick="switchDay('Thu')">THU</button>
+        <button class="day-btn" onclick="switchDay('Fri')">FRI</button>
+        <button class="day-btn" onclick="switchDay('Sun')">SUN</button>
+    </div>
+
+    <div class="card" id="workoutCard">
+        </div>
+
+    <div class="card">
+        <h2>Log Today's Metrics</h2>
+        <div class="logger-grid">
+            <div>
+                <label class="input-label">MAX V-GRADE SENT</label>
+                <input type="text" id="maxGrade" placeholder="e.g. V6">
+            </div>
+            <div>
+                <label class="input-label">SESSION INTENSITY (RPE)</label>
+                <select id="rpe">
+                    <option value="10">10/10 - Max Effort</option>
+                    <option value="9">9/10 - Very Hard</option>
+                    <option value="8" selected>8/10 - Hard</option>
+                    <option value="7">7/10 - Moderate</option>
+                    <option value="6">6/10 - Light</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top:16px; width:100%;">
+            <label class="input-label">SESSION LOG / PLATFORM NOTES</label>
+            <textarea id="sessionNotes" placeholder="How did fingers feel? Movement quality comments..."></textarea>
+        </div>
+        <button class="btn-submit" onclick="saveSession()">Save Session to Device</button>
+    </div>
+
+    <div class="card">
+        <h2>Saved Session History</h2>
+        <div id="historyLog" style="max-height: 250px; overflow-y: auto;">
+            <p style="color:var(--text-muted); font-size:15px; text-align:center; padding: 20px 0;">No training history recorded yet.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const trainingPlan = {
+        Mon: {
+            title: "Max Power & Board Strength",
+            focus: "Target: Recruitment, contact strength, and board tension.",
+            items: [
+                { title: "Warm-up Routine (20m)" },
+                { title: "30° Tension Board (60-90m)" },
+                { title: "Shoulder Rotations" },
+                { title: "Weighted Dips" },
+                { title: "Wrist Extension Routine" }
+            ],
+            hasTimer: false
+        },
+        Tue: {
+            title: "Technical Volume & Movement Economy",
+            focus: "Target: Movement vocabulary capacity without burning finger tendons.",
+            items: [
+                { title: "Mobility Warm-up (15m)" },
+                { title: "Commercial Volume Perfect Repeats" },
+                { title: "Ankle Proprioception Drills" },
+                { title: "Weighted Pull-ups" }
+            ],
+            hasTimer: false
+        },
+        Thu: {
+            title: "Comp Skills & Coordination Trickery",
+            focus: "Target: Adapt to parkour blocks, skates, paddles, and dynamic momentum.",
+            items: [
+                { title: "Dynamic Warm-up (15m)" },
+                { title: "Coordination Block Practice (60m)" },
+                { title: "Hanging Leg Raises/Wipers" }
+            ],
+            hasTimer: false
+        },
+        Fri: {
+            title: "Finger Strength & Steep Power",
+            focus: "Target: Pure physical crimp dominance and high-angle threshold.",
+            items: [
+                { title: "Systematic Finger Loading" },
+                { title: "Hangboard Max Hangs (20m)" },
+                { title: "40° Kilter / 50° Tension (60m)" },
+                { title: "Face Pulls with Rotation" },
+                { title: "Weighted Dips" }
+            ],
+            hasTimer: false
+        },
+        Sun: {
+            title: "Competition Simulation",
+            focus: "Target: Onsight pacing, tactical choice, mental game under pressure.",
+            items: [
+                { title: "Standard Comp Iso Warm-up" },
+                { title: "IFSC 4x4 Onsight Format" },
+                { title: "Tactical Post-Analysis" }
+            ],
+            hasTimer: true
+        }
+    };
+
+    let currentDay = "Mon";
+    let timerInterval = null;
+    let timerSeconds = 240;
+
+    function checkWeeklyReset() {
+        const today = new Date();
+        const firstDayOfYear = new Date(today.getFullYear(), 0, 1);
+        const pastDaysOfYear = (today - firstDayOfYear) / 86400000;
+        const currentWeekNumber = Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+        const currentYear = today.getFullYear();
+        const currentWeekKey = `climb_week_${currentYear}_${currentWeekNumber}`;
+
+        const lastSavedWeek = localStorage.getItem('last_tracked_week');
+
+        if (lastSavedWeek && lastSavedWeek !== currentWeekKey) {
+            Object.keys(trainingPlan).forEach(day => {
+                trainingPlan[day].items.forEach((_, index) => {
+                    localStorage.removeItem(`task_${day}_${index}`);
+                });
+            });
+        }
+        
+        localStorage.setItem('last_tracked_week', currentWeekKey);
+    }
+
+    function switchDay(day) {
+        currentDay = day;
+        document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+        if(event && event.target) event.target.classList.add('active');
+        renderWorkout();
+    }
+
+    function renderWorkout() {
+        const data = trainingPlan[currentDay];
+        let html = `
+            <h2>${data.title}</h2>
+            <div class="focus-tag">${data.focus}</div>
+        `;
+
+        if (data.hasTimer) {
+            html += `
+                <div class="timer-container">
+                    <div class="timer-display" id="timerDisp">04:00</div>
+                    <div class="timer-controls">
+                        <button onclick="toggleTimer()" id="timerBtn">Start</button>
+                        <button onclick="resetTimer()" style="background:#3A3A3C; margin-left: 8px;">Reset</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        html += `<div class="todo-list">`;
+        data.items.forEach((item, index) => {
+            const itemId = `task_${currentDay}_index_${index}`;
+            html += `
+                <div class="todo-item" id="container_${itemId}">
+                    <input type="checkbox" id="${itemId}" onchange="handleCheckboxChange('${itemId}')">
+                    <div class="todo-text">
+                        <label for="${itemId}">${item.title}</label>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+
+        document.getElementById('workoutCard').innerHTML = html;
+        loadCheckStates();
+        if (data.hasTimer) resetTimer();
+    }
+
+    // Timer Logic
+    function toggleTimer() {
+        const btn = document.getElementById('timerBtn');
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.innerText = "Resume";
+        } else {
+            btn.innerText = "Pause";
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    btn.innerText = "Interval Done";
+                    if ('vibrate' in navigator) navigator.vibrate(200);
+                    alert("Time is up! Step off the mat.");
+                }
+            }, 1000);
+        }
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = 240;
+        updateTimerDisplay();
+        const btn = document.getElementById('timerBtn');
+        if(btn) btn.innerText = "Start";
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+        const s = (timerSeconds % 60).toString().padStart(2, '0');
+        const disp = document.getElementById('timerDisp');
+        if(disp) disp.innerText = `${m}:${s}`;
+    }
+
+    // Interactivity with Animation
+    function handleCheckboxChange(id) {
+        const chk = document.getElementById(id);
+        const itemContainer = document.getElementById(`container_${id}`);
+        
+        localStorage.setItem(id, chk.checked);
+
+        if (chk.checked) {
+            itemContainer.classList.add('completed');
+        } else {
+            itemContainer.classList.remove('completed');
+        }
+
+        itemContainer.classList.remove('pop-trigger');
+        void itemContainer.offsetWidth; 
+        itemContainer.classList.add('pop-trigger');
+    }
+
+    function loadCheckStates() {
+        const data = trainingPlan[currentDay];
+        data.items.forEach((item, index) => {
+            const itemId = `task_${currentDay}_index_${index}`;
+            const state = localStorage.getItem(itemId);
+            const itemContainer = document.getElementById(`container_${itemId}`);
+            
+            if (state === "true") {
+                const elem = document.getElementById(itemId);
+                if (elem) elem.checked = true;
+                if (itemContainer) itemContainer.classList.add('completed');
+            }
+        });
+    }
+
+    function saveSession() {
+        const grade = document.getElementById('maxGrade').value || "N/A";
+        const rpe = document.getElementById('rpe').value;
+        const notes = document.getElementById('sessionNotes').value || "No additional notes.";
+        const dateObj = new Date();
+        const dateStr = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+        const sessionRecord = {
+            id: Date.now(),
+            date: dateStr,
+            dayType: currentDay,
+            grade: grade,
+            rpe: rpe,
+            notes: notes
+        };
+
+        let history = JSON.parse(localStorage.getItem('climb_history')) || [];
+        history.unshift(sessionRecord);
+        localStorage.setItem('climb_history', JSON.stringify(history));
+
+        document.getElementById('maxGrade').value = "";
+        document.getElementById('sessionNotes').value = "";
+        
+        loadHistory();
+    }
+
+    function deleteSession(id) {
+        if (confirm("Are you sure you want to delete this workout entry?")) {
+            let history = JSON.parse(localStorage.getItem('climb_history')) || [];
+            history = history.filter(item => item.id !== id);
+            localStorage.setItem('climb_history', JSON.stringify(history));
+            loadHistory();
+        }
+    }
+
+    function loadHistory() {
+        const history = JSON.parse(localStorage.getItem('climb_history')) || [];
+        const container = document.getElementById('historyLog');
+        
+        if (history.length === 0) {
+            container.innerHTML = `<p style="color:var(--text-muted); font-size:15px; text-align:center; padding: 20px 0;">No training history recorded yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = history.map(item => `
+            <div class="history-item">
+                <div class="history-content">
+                    <div class="history-meta">
+                        <span>${item.date} — ${item.dayType} Focus</span>
+                        <span>Max Sent: ${item.grade} | RPE: ${item.rpe}/10</span>
+                    </div>
+                    <div class="history-notes">${item.notes}</div>
+                </div>
+                <button class="btn-delete" onclick="deleteSession(${item.id})" title="Delete entry">✕</button>
+            </div>
+        `).join('');
+    }
+
+    // Init Sequence
+    checkWeeklyReset();
+    renderWorkout();
+    loadHistory();
+</script>
+
+</body>
+</html>
